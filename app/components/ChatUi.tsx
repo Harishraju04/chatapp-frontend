@@ -16,11 +16,6 @@ type Message = {
 };
 
 export default function ChatUi({conversationId,toid,fromid,toname}:{conversationId:string,toid:string,fromid:string,toname:string}) {
-//   const params = useParams<{ conversationid: string; touserid: string; toname: string }>();
-//   const conversationId = params.conversationid;
-//   const toUserid = params.touserid;
-//   const toname = params.toname;
-
   const { data: session } = useSession();
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");

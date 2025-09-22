@@ -5,6 +5,9 @@ import { useEffect } from "react";
 import SearchComponent from "./components/SearchComponent";
 import { useSocketStore } from "./stores/useSocketStore";
 
+import GroupsComponent from "./components/GroupsComponent";
+import SideBar from "./components/SideBar";
+
 export default function Home() {
   const { data: session, status } = useSession();
   const { socket, setSocket } = useSocketStore();
@@ -30,9 +33,16 @@ export default function Home() {
   }, [socket, setSocket, (session as any)?.accessToken]);
 
   return (
-    <div>
-      <h1>Home page</h1>
-      <SearchComponent />
+    <div className="h-screen">
+      <div className="flex h-full">
+        <div className="w-15 bg-zinc-800">
+          <SideBar />
+        </div>
+        <div className="flex-2">
+          <SearchComponent />
+        </div>
+            
+      </div>
     </div>
   );
 }
