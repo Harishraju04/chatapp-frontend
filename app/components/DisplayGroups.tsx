@@ -4,7 +4,7 @@ import { getGroups } from "../actions/getGroups";
 import { useRouter } from "next/navigation";
 
 interface GroupType {
-    name: string,
+    name: string | null,
     id: string
 }
 
@@ -33,7 +33,7 @@ export default function DisplayGroups() {
             {/* Header */}
             <div className="mb-6">
                 <h2 className="text-xl font-semibold text-white mb-2">Your Groups</h2>
-                <p className="text-zinc-400 text-sm">Groups you're a member of</p>
+                <p className="text-zinc-400 text-sm">Groups you&apos;re a member of</p>
             </div>
 
             {/* Loading State */}
@@ -68,7 +68,7 @@ export default function DisplayGroups() {
                                 <div className="flex items-center space-x-3">
                                     <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-400 rounded-lg flex items-center justify-center">
                                         <span className="text-white font-semibold text-sm">
-                                            {group.name.charAt(0).toUpperCase()}
+                                            {group.name?.charAt(0).toUpperCase()}
                                         </span>
                                     </div>
                                     <div className="flex-1">

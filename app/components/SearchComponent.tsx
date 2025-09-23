@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { getSearchResults } from "../actions/getSearchResults";
 import { getConversationId } from "../actions/getConversationId";
-import { signIn, useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import ChatUi from "./ChatUi";
 
 type UserType = {
@@ -19,9 +18,16 @@ type ActiveChatType = {
   toname: string;
 };
 
+// Define a proper type for the session user
+interface SessionUser {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+}
+
 export default function SearchComponent() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
+  const { data: session } = useSession();
   const [phone, setPhone] = useState("");
   const [user, setUser] = useState<UserType>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -37,7 +43,7 @@ export default function SearchComponent() {
   const handleStartChat = async () => {
     if (!user || !session?.user) return;
     
-    const fromid = (session.user as any).id;
+    const fromid = (session.user as SessionUser).id;
     const toid = user.id;
     const conversationId = await getConversationId(fromid, toid);
     const toname = user.name;
@@ -112,7 +118,7 @@ export default function SearchComponent() {
                       {user.name.charAt(0).toUpperCase()}
                     </span>
                   </div>
-                  <div  className="flex-1">
+                  <div className="flex-1">
                     <h3 className="text-lg font-semibold text-zinc-50">
                       {user.name}
                     </h3>
@@ -176,7 +182,7 @@ export default function SearchComponent() {
                 Start a Conversation
               </h2>
               <p className="text-zinc-600 max-w-md">
-                Search for a user and click "Start Chat" to begin your conversation
+                Search for a user and click &ldquo;Start Chat&rdquo; to begin your conversation
               </p>
             </div>
           </div>

@@ -4,7 +4,6 @@ import { getChatHistory } from "@/app/actions/getChatHistory";
 import { saveMessageToDB } from "@/app/actions/saveMessageToDB";
 import { useSocketStore } from "@/app/stores/useSocketStore";
 import { useSession } from "next-auth/react";
-import { useParams } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { Send, MessageCircle } from "lucide-react";
 
@@ -15,7 +14,24 @@ type Message = {
   createdAt: string;
 };
 
-export default function ChatUi({conversationId,toid,fromid,toname}:{conversationId:string,toid:string,fromid:string,toname:string}) {
+// Extended user type to include id
+type ExtendedUser = {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+};
+
+export default function ChatUi({
+  conversationId,
+  toid,
+  toname
+}: {
+  conversationId: string;
+  toid: string;
+  fromid: string; // Keep for props interface even if unused
+  toname: string;
+}) {
   const { data: session } = useSession();
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
@@ -23,7 +39,8 @@ export default function ChatUi({conversationId,toid,fromid,toname}:{conversation
   const { socket } = useSocketStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const currentUserId = (session?.user as any)?.id;
+  // Fixed: Use proper typing instead of 'any'
+  const currentUserId = (session?.user as ExtendedUser)?.id;
 
   // Auto-scroll to bottom
   const scrollToBottom = () => {
@@ -40,8 +57,11 @@ export default function ChatUi({conversationId,toid,fromid,toname}:{conversation
       if (!conversationId) return;
       try {
         const history = await getChatHistory(conversationId);
-        //@ts-expect-error this is fine
-        setMessages(history);
+        if (history) {
+          setMessages(history);
+        }
+      } catch (error) {
+        console.error("Failed to load chat history:", error);
       } finally {
         setLoading(false);
       }

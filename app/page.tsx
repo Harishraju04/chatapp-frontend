@@ -4,13 +4,25 @@ import { signIn, useSession } from "next-auth/react";
 import { useEffect } from "react";
 import SearchComponent from "./components/SearchComponent";
 import { useSocketStore } from "./stores/useSocketStore";
-
-import GroupsComponent from "./components/GroupsComponent";
 import SideBar from "./components/SideBar";
+
+// Define the session type based on your auth configuration
+interface CustomSession {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  accessToken?: string;
+}
 
 export default function Home() {
   const { data: session, status } = useSession();
   const { socket, setSocket } = useSocketStore();
+
+  // Type-safe access to session
+  const typedSession = session as CustomSession | null;
+  const accessToken = typedSession?.accessToken;
 
   // If user is not signed in, redirect to sign-in
   useEffect(() => {
@@ -21,16 +33,16 @@ export default function Home() {
 
   // Connect websocket once when session is ready
   useEffect(() => {
-    if (!socket && (session as any)?.accessToken) {
+    if (!socket && accessToken) {
       const ws = new WebSocket("ws://localhost:8080");
       setSocket(ws);
 
       ws.onopen = () => {
         console.log("✅ WebSocket connected");
-        ws.send(JSON.stringify({ type: "Auth", token: (session as any).accessToken }));
+        ws.send(JSON.stringify({ type: "Auth", token: accessToken }));
       };
     }
-  }, [socket, setSocket, (session as any)?.accessToken]);
+  }, [socket, setSocket, accessToken]);
 
   return (
     <div className="h-screen">

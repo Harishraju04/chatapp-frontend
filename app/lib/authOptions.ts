@@ -4,13 +4,40 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcrypt";
 import { PrismaClient } from "@prisma/client";
 import jwt from "jsonwebtoken";
+import { NextAuthOptions } from "next-auth";
+
 
 const prisma = new PrismaClient();
 
 // Use environment variable for JWT secret
 const JWT_SECRET = process.env.JWT_SECRET || "harish2004";
 
-export const authOptions = {
+// Extend NextAuth types
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      name: string;
+      email: string;
+    };
+    accessToken?: string;
+  }
+  
+  interface User {
+    id: string;
+    name: string;
+    email: string;
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    userid?: string;
+    accessToken?: string;
+  }
+}
+
+export const authOptions: NextAuthOptions = {
     providers:[
         CredentialsProvider({
             name:"Credentials",
@@ -18,8 +45,8 @@ export const authOptions = {
                 email:{label:"email", type:'text', placeholder:"JohnDoe@gmail.com"}, // Fixed typo
                 password:{label:"password", type:"password"}
             },
-            async authorize(credentials:any){
-                if(!credentials.email || !credentials.password) return null;
+            async authorize(credentials: Record<string, string> | undefined) {
+                if(!credentials?.email || !credentials?.password) return null;
                 
                 const email = credentials.email;
                 const password = credentials.password;
@@ -46,7 +73,7 @@ export const authOptions = {
                     
                     return {
                         id: res.id.toString(), // Ensure it's a string
-                        name:res.name,
+                        name: res.name,
                         email: res.email
                     }
                 }
@@ -59,7 +86,7 @@ export const authOptions = {
     ],
     secret: process.env.NEXTAUTH_SECRET,
     callbacks: {
-        jwt: async ({user, token}: any) => {
+        jwt: async ({user, token}) => {
             if(user){
                 // Use the same secret in both places
                 token.userid = user.id
@@ -70,11 +97,11 @@ export const authOptions = {
             }
             return token;
         },
-        session: async ({session, token}: any) => {
+        session: async ({session, token}) => {
             if(token){
-                session.user.id = token.sub || token.userid;
-                session.user.name = token.name;
-                session.user.email = token.email;
+                session.user.id = token.sub || token.userid || "";
+                session.user.name = token.name || "";
+                session.user.email = token.email || "";
                 session.accessToken = token.accessToken;
                 console.log("session created with user: ",session.user);
             }

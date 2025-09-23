@@ -23,6 +23,14 @@ type Member = {
   };
 };
 
+// Extended user type to include id
+type ExtendedUser = {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+};
+
 export default function GroupChatUi() {
   // ALL HOOKS MUST BE CALLED BEFORE ANY EARLY RETURNS
   const { data: session, status } = useSession();
@@ -37,7 +45,8 @@ export default function GroupChatUi() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
   const conversationId = params.groupId as string;
-  const currentUserId = (session?.user as any)?.id;
+  // Fixed: Use proper typing instead of 'any'
+  const currentUserId = (session?.user as ExtendedUser)?.id;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

@@ -8,7 +8,7 @@ export async function getChatHistory(conversationId:string){
     }
 
     try{
-        const messages = prisma.message.findMany({
+        const messages = await prisma.message.findMany({
             where:{conversationId:conversationId},
             select:{
                 id:true,
@@ -18,7 +18,10 @@ export async function getChatHistory(conversationId:string){
             },
             orderBy: {createdAt:"asc"}
         })
-        return messages;
+        return messages.map(message => ({
+            ...message,
+            createdAt: message.createdAt.toISOString()
+        }));
     }
     catch(err){
         console.log(err);
