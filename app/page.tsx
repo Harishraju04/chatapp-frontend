@@ -34,7 +34,11 @@ export default function Home() {
   // Connect websocket once when session is ready
   useEffect(() => {
     if (!socket && accessToken) {
-      const ws = new WebSocket("ws://localhost:8080");
+      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+      if(!backendUrl){
+        throw new Error("BACKEND_URL environment variable is not set");
+      }
+      const ws = new WebSocket(backendUrl);
       setSocket(ws);
 
       ws.onopen = () => {
